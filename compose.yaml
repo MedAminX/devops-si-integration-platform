@@ -15,3 +15,24 @@ volumes:
   si_jenkins_config:
     name: si_jenkins_config
     external: true
+
+services:
+  mongodb:
+    image: ${MONGO_IMAGE:-mongo:7.0}
+    container_name: ${MONGO_CONTAINER_NAME:-si_mongodb}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-si_restaurants}
+    volumes:
+      - si_mongodb_data:/data/db
+    networks:
+      - bis_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
