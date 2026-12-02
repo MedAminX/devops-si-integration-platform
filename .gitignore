@@ -1,0 +1,15 @@
+# Secrets et variables d'environnement locales
+.env
+*.env
+!.env.example
+
+# Fichiers de données extraits ou temporaires
+data/*.json
+*.tmp
+*.log
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
