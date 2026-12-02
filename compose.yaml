@@ -1,0 +1,17 @@
+name: integration-si
+
+networks:
+  bis_network:
+    name: bis_network
+    external: true
+
+volumes:
+  si_mongodb_data:
+    name: si_mongodb_data
+    external: true
+  si_jenkins_home:
+    name: si_jenkins_home
+    external: true
+  si_jenkins_config:
+    name: si_jenkins_config
+    external: true
