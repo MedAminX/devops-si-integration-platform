@@ -60,3 +60,24 @@ services:
       - ./docker/nginx/site-2/html:/usr/share/nginx/html:ro
     networks:
       - bis_network
+
+  jenkins:
+    build:
+      context: ./docker/jenkins
+      dockerfile: Dockerfile
+    image: integration-si-jenkins:lts-jdk17
+    container_name: ${JENKINS_CONTAINER_NAME:-si_jenkins}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${JENKINS_HTTP_PORT:-8080}:8080"
+      - "${JENKINS_AGENT_PORT:-50000}:50000"
+    environment:
+      JENKINS_CONFIG_DIR: /var/jenkins_config
+    volumes:
+      - si_jenkins_home:/var/jenkins_home
+      - si_jenkins_config:/var/jenkins_config
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "0"
+    networks:
+      - bis_network
