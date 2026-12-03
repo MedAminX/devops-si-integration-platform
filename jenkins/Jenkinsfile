@@ -46,7 +46,7 @@ pipeline {
         stage('4. Contrôle d intégration réseau') {
             steps {
                 sh '''
-                    docker inspect "si_nginx_cd_${BUILD_NUMBER}" --format "Conteneur: {{.Name}} | Image: {{.Config.Image}} | Réseau: {{range $k, $v := .NetworkSettings.Networks}}{{$k}} ({{$v.IPAddress}}){{end}}"
+                    docker inspect "si_nginx_cd_${BUILD_NUMBER}" --format "Conteneur: {{.Name}} | Image: {{.Config.Image}} | IP bis_network: {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}"
                 '''
             }
         }
