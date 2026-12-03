@@ -1,0 +1,63 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        TARGET_NETWORK = 'bis_network'
+    }
+
+    stages {
+        stage('1. Checkout Git (develop)') {
+            steps {
+                echo "Récupération du code source depuis la branche develop..."
+                checkout scm
+                sh 'git log -n 2 --oneline'
+            }
+        }
+
+        stage('2. Validation des fichiers web') {
+            steps {
+                echo "Vérification de la présence des fichiers modifiés et des données..."
+                sh '''
+                    test -f docker/nginx/site-1/html/index.html
+                    test -f docker/nginx/site-1/html/style.css
+                    test -f docker/nginx/site-1/html/app.js
+                    test -s docker/nginx/site-1/html/restaurants-data.json
+                    test -f docker/nginx/Dockerfile.release
+                    echo "[OK] Tous les fichiers requis sont valides."
+                '''
+            }
+        }
+
+        stage('3. Déploiement sur un nouveau conteneur Nginx') {
+            steps {
+                echo "Lancement du déploiement automatique sur un nouveau conteneur Nginx..."
+                sh '''
+                    chmod +x scripts/deploy-nginx.sh
+                    ./scripts/deploy-nginx.sh "${BUILD_NUMBER}"
+                '''
+            }
+        }
+
+        stage('4. Contrôle d intégration réseau') {
+            steps {
+                sh '''
+                    docker inspect "si_nginx_cd_${BUILD_NUMBER}" --format "Conteneur: {{.Name}} | Image: {{.Config.Image}} | Réseau: {{range $k, $v := .NetworkSettings.Networks}}{{$k}} ({{$v.IPAddress}}){{end}}"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "SUCCES : Nouveau conteneur si_nginx_cd_${BUILD_NUMBER} opérationnel sur http://localhost:8083"
+        }
+        failure {
+            echo "ECHEC : Vérifiez les logs du pipeline Jenkins."
+        }
+    }
+}
