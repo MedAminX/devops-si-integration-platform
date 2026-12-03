@@ -23,8 +23,8 @@ Get-Content ".env" | Where-Object { $_ -match "^[^#].*=" } | ForEach-Object {
     $envMap[$parts[0].Trim()] = $parts[1].Trim()
 }
 $portOk = Test-NetConnection -ComputerName 127.0.0.1 -Port 27017 -InformationLevel Quiet
-$countOut = 'print(db.restaurants.countDocuments());' | docker exec -i -e MDB_USER="$($envMap['MONGO_INITDB_ROOT_USERNAME'])" -e MDB_PASS="$($envMap['MONGO_INITDB_ROOT_PASSWORD'])" si_mongodb bash -c 'mongosh --quiet -u "$MDB_USER" -p "$MDB_PASS" --authenticationDatabase admin si_restaurants'
-$docCount = ($countOut | Select-Object -Last 1).Trim()
+$countOut = 'print("COUNT=" + db.restaurants.countDocuments());' | docker exec -i -e MDB_USER="$($envMap['MONGO_INITDB_ROOT_USERNAME'])" -e MDB_PASS="$($envMap['MONGO_INITDB_ROOT_PASSWORD'])" si_mongodb bash -c 'mongosh --quiet -u "$MDB_USER" -p "$MDB_PASS" --authenticationDatabase admin si_restaurants'
+$docCount = (($countOut | Select-String "COUNT=").ToString() -replace ".*COUNT=", "").Trim()
 Write-Host "[4/7] MongoDB localhost:27017 = $portOk | Documents 'restaurants' = $docCount" -ForegroundColor Green
 
 # Test 5 : Accès HTTP aux 3 instances Nginx
@@ -34,12 +34,12 @@ $s3 = (Invoke-WebRequest -Uri "http://localhost:8083" -UseBasicParsing).StatusCo
 $j1 = (Invoke-WebRequest -Uri "http://localhost:8081/restaurants-data.json" -UseBasicParsing).StatusCode
 Write-Host "[5/7] Nginx HTTP -> 8081: $s1 | 8082: $s2 | 8083 (CD Jenkins): $s3 | JSON Data: $j1" -ForegroundColor Green
 
-# Test 6 : Interface Jenkins et ses 2 volumes
+# Test 6 : Interface Jenkins et ses volumes
 $jk = (Invoke-WebRequest -Uri "http://localhost:8080/login" -UseBasicParsing).StatusCode
-$jkVols = docker inspect si_jenkins --format "{{range .Mounts}}{{if eq .Type \"volume\"}}{{.Name}}->{{.Destination}} {{end}}{{end}}"
+$jkVols = docker inspect si_jenkins --format '{{range .Mounts}}{{.Name}}->{{.Destination}}({{.Type}}) {{end}}'
 Write-Host "[6/7] Jenkins UI (8080): $jk | Volumes: $jkVols" -ForegroundColor Green
 
-# Test 7 : Résolution DNS interne sur bis_network (Jenkins -> MongoDB & Nginx)
+# Test 7 : Résolution DNS interne sur bis_network
 docker exec si_jenkins sh -c "getent hosts si_mongodb si_nginx_1 si_nginx_2" | ForEach-Object {
     Write-Host "[7/7] DNS interne bis_network : $_" -ForegroundColor Green
 }
