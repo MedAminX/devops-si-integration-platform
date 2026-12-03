@@ -1,0 +1,30 @@
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --badge: #0284c7;
+  --border: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem 1rem; }
+.container { max-width: 1100px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+h1 { font-size: 1.5rem; color: var(--accent); }
+.subtitle { color: var(--muted); font-size: 0.9rem; }
+.instance-badge { background: var(--badge); color: #fff; padding: 0.4rem 0.9rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; }
+.stat-value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 0.85rem; color: var(--muted); }
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+@media (max-width: 700px) { .filters { grid-template-columns: 1fr; } }
+input, select { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.65rem 0.9rem; border-radius: 0.5rem; font-size: 0.95rem; }
+.table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+th { background: #162032; color: var(--accent); font-weight: 600; }
+tr:hover { background: rgba(56, 189, 248, 0.06); }
+.tag { display: inline-block; background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 0.15rem 0.55rem; border-radius: 0.35rem; font-size: 0.8rem; }
+.footer-info { margin-top: 1rem; color: var(--muted); font-size: 0.85rem; text-align: right; }

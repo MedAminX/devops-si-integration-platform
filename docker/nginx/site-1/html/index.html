@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurants SI - Nginx Instance 1 - Port 8081</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Annuaire des Restaurants (Collection MongoDB)</h1>
+        <p class="subtitle">Mini-projet Intégration des Systèmes d'Information - ISG Tunis</p>
+      </div>
+      <span class="instance-badge" style="background: #0284c7;">Nginx Instance 1 - Port 8081</span>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card"><div class="stat-value" id="total-count">-</div><div class="stat-label">Restaurants importés</div></div>
+      <div class="stat-card"><div class="stat-value" id="filtered-count">-</div><div class="stat-label">Résultats filtrés</div></div>
+      <div class="stat-card"><div class="stat-value" id="borough-count">-</div><div class="stat-label">Quartiers (Boroughs)</div></div>
+      <div class="stat-card"><div class="stat-value" id="cuisine-count">-</div><div class="stat-label">Types de cuisine</div></div>
+    </section>
+
+    <section class="filters">
+      <input type="text" id="search-input" placeholder="Rechercher un restaurant par nom..." />
+      <select id="borough-filter"><option value="">Tous les quartiers</option></select>
+      <select id="cuisine-filter"><option value="">Toutes les cuisines</option></select>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nom du restaurant</th>
+            <th>Quartier</th>
+            <th>Cuisine</th>
+            <th>Adresse</th>
+            <th>ID</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="5">Chargement des données...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-info" id="limit-note"></p>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
